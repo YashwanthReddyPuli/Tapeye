@@ -2,7 +2,6 @@
 
 import React, { useRef, useState } from "react";
 import { UploadCloud, FileAudio, Image as ImageIcon, X } from "lucide-react";
-import { motion } from "framer-motion";
 
 interface SensorIntakePanelProps {
   audioFile: File | null;
@@ -34,50 +33,50 @@ export default function SensorIntakePanel({
   const handleAudioDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDraggingAudio(false);
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      const file = e.dataTransfer.files[0];
-      if (file.type.includes("audio") || file.name.endsWith(".wav")) {
-        onAudioChange(file);
-      }
+    const file = e.dataTransfer.files?.[0];
+    if (file && (file.type.includes("audio") || file.name.toLowerCase().endsWith(".wav"))) {
+      onAudioChange(file);
     }
   };
 
   const handleImageDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDraggingImage(false);
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      const file = e.dataTransfer.files[0];
-      if (file.type.includes("image") || file.name.endsWith(".jpg") || file.name.endsWith(".png")) {
-        onImageChange(file);
-      }
+    const file = e.dataTransfer.files?.[0];
+    if (
+      file &&
+      (file.type.includes("image") ||
+        file.name.toLowerCase().endsWith(".jpg") ||
+        file.name.toLowerCase().endsWith(".jpeg") ||
+        file.name.toLowerCase().endsWith(".png"))
+    ) {
+      onImageChange(file);
     }
   };
 
   const canExecute = Boolean(audioFile && imageFile && !isScanning);
 
   return (
-    <div className="flex flex-col gap-6 h-full text-[#faf9f5]">
-      {/* SECTION HEADER */}
+    <div className="flex flex-col gap-6 h-full text-[#efe9de]">
       <div>
-        <h2 className="text-xl font-bold tracking-tight text-[#faf9f5]">
-          Source Files
+        <h2 className="text-[18px] font-medium tracking-tight text-[#efe9de]">
+          Source files
         </h2>
-        <p className="text-xs text-[#b7b5a9] mt-1">
-          Upload an audio tap recording and a produce surface image.
+        <p className="text-[13px] text-[#aaa398] mt-1">
+          Pair a tap-impact audio recording with a surface photograph
         </p>
       </div>
 
-      {/* AUDIO INTAKE CARD */}
+      {/* AUDIO INTAKE */}
       <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs">
-          <span className="font-semibold text-[#faf9f5] flex items-center gap-1.5">
-            <FileAudio size={16} className="text-[#f97316]" /> Acoustic Tap Audio (.wav)
+        <div className="flex items-center justify-between text-[13px]">
+          <span className="font-medium text-[#efe9de] flex items-center gap-2">
+            <FileAudio size={16} strokeWidth={1.5} className="text-[#8a847a]" aria-hidden="true" />
+            <span>Impact audio</span>
           </span>
-          {audioFile && (
-            <span className="text-[10px] font-mono font-semibold text-[#f97316] bg-orange-500/10 px-2.5 py-0.5 rounded-full border border-[#f97316]/30">
-              Ready
-            </span>
-          )}
+          <span className="text-xs font-mono text-[#8a847a] tabular-nums">
+            {audioFile ? "Selected · .wav" : "Acoustic · 22.05 kHz"}
+          </span>
         </div>
 
         <input
@@ -85,40 +84,38 @@ export default function SensorIntakePanel({
           ref={audioInputRef}
           accept="audio/wav,audio/*"
           className="hidden"
+          aria-label="Upload acoustic tap audio file"
           onChange={(e) => e.target.files?.[0] && onAudioChange(e.target.files[0])}
         />
 
         {audioFile ? (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-black/30 backdrop-blur-[30px] rounded-2xl border border-white/[0.08] p-4 space-y-2.5"
-          >
-            <div className="flex items-center justify-between text-xs">
-              <div className="truncate text-left">
-                <p className="font-semibold text-[#faf9f5] truncate">{audioFile.name}</p>
-                <p className="text-[10px] font-mono text-[#b7b5a9]">
-                  {(audioFile.size / 1024).toFixed(1)} KB &bull; 44.1kHz WAV
+          <div className="bg-[#161513] rounded-xl border border-[#efe9de]/[0.08] p-4 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[14px] font-medium text-[#efe9de] truncate">{audioFile.name}</p>
+                <p className="text-xs font-mono text-[#8a847a] tabular-nums mt-0.5">
+                  {(audioFile.size / 1024).toFixed(1)} KB · WAV
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => onAudioChange(null)}
-                className="p-1 rounded-lg hover:bg-white/10 text-[#b7b5a9] hover:text-[#faf9f5] transition cursor-pointer"
+                aria-label="Remove audio file"
+                className="h-8 w-8 flex items-center justify-center rounded-lg text-[#8a847a] hover:bg-[#262421] hover:text-[#efe9de] transition-colors duration-150 shrink-0"
               >
-                <X size={15} />
+                <X size={16} strokeWidth={1.5} aria-hidden="true" />
               </button>
             </div>
 
             {audioPreviewUrl && (
-              <audio controls className="w-full h-8 text-xs accent-[#f97316]">
+              <audio controls className="w-full h-8 text-xs accent-[#b05730]">
                 <source src={audioPreviewUrl} type={audioFile.type || "audio/wav"} />
               </audio>
             )}
-          </motion.div>
+          </div>
         ) : (
-          <motion.div
-            whileHover={{ y: -4, scale: 1.01 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
+          <button
+            type="button"
             onDragOver={(e) => {
               e.preventDefault();
               setIsDraggingAudio(true);
@@ -126,30 +123,29 @@ export default function SensorIntakePanel({
             onDragLeave={() => setIsDraggingAudio(false)}
             onDrop={handleAudioDrop}
             onClick={() => audioInputRef.current?.click()}
-            className={`bg-black/20 backdrop-blur-[20px] border-2 border-dashed rounded-2xl p-8 transition-all duration-300 flex flex-col items-center justify-center cursor-pointer text-center ${
+            className={`w-full rounded-xl border border-dashed p-8 transition-colors duration-150 flex flex-col items-center justify-center text-center cursor-pointer ${
               isDraggingAudio
-                ? "border-[#f97316] bg-white/[0.06]"
-                : "border-white/5 hover:bg-white/[0.04] hover:border-[#f97316]/50"
+                ? "border-[#b05730] bg-[#262421]"
+                : "border-[#efe9de]/[0.14] bg-[#161513] hover:bg-[#262421]/60 hover:border-[#efe9de]/[0.24]"
             }`}
           >
-            <UploadCloud size={24} className="text-[#f97316] mb-2" />
-            <p className="text-xs font-semibold text-[#faf9f5]">Drop Audio Tap File</p>
-            <p className="text-[11px] text-[#b7b5a9] mt-0.5">Drag and drop or browse (.wav)</p>
-          </motion.div>
+            <UploadCloud size={20} strokeWidth={1.5} className="text-[#8a847a] mb-2" aria-hidden="true" />
+            <span className="text-[14px] font-medium text-[#efe9de]">Choose audio tap file</span>
+            <span className="text-xs text-[#8a847a] mt-1">Drag and drop or browse (.wav)</span>
+          </button>
         )}
       </div>
 
-      {/* VISUAL INTAKE CARD */}
+      {/* VISUAL INTAKE */}
       <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs">
-          <span className="font-semibold text-[#faf9f5] flex items-center gap-1.5">
-            <ImageIcon size={16} className="text-[#9c87f5]" /> Surface Photo (.jpg / .png)
+        <div className="flex items-center justify-between text-[13px]">
+          <span className="font-medium text-[#efe9de] flex items-center gap-2">
+            <ImageIcon size={16} strokeWidth={1.5} className="text-[#8a847a]" aria-hidden="true" />
+            <span>Surface photo</span>
           </span>
-          {imageFile && (
-            <span className="text-[10px] font-mono font-semibold text-[#9c87f5] bg-[#9c87f5]/20 px-2.5 py-0.5 rounded-full border border-[#9c87f5]/40">
-              Ready
-            </span>
-          )}
+          <span className="text-xs font-mono text-[#8a847a] tabular-nums">
+            {imageFile ? "Selected · RGB" : "Visual · 224 px"}
+          </span>
         </div>
 
         <input
@@ -157,39 +153,41 @@ export default function SensorIntakePanel({
           ref={imageInputRef}
           accept="image/jpeg,image/png,image/*"
           className="hidden"
+          aria-label="Upload produce surface image"
           onChange={(e) => e.target.files?.[0] && onImageChange(e.target.files[0])}
         />
 
         {imageFile ? (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-black/30 backdrop-blur-[30px] rounded-2xl border border-white/[0.08] p-4 space-y-2.5"
-          >
-            <div className="relative rounded-xl overflow-hidden border border-white/10 h-36 bg-black/40 flex items-center justify-center">
+          <div className="bg-[#161513] rounded-xl border border-[#efe9de]/[0.08] p-3">
+            <div className="relative rounded-lg overflow-hidden border border-[#efe9de]/[0.08] h-40 bg-[#12110f] flex items-center justify-center">
               {imagePreviewUrl ? (
-                <img src={imagePreviewUrl} alt="Preview" className="w-full h-full object-cover" />
+                <img
+                  src={imagePreviewUrl}
+                  alt={`Uploaded produce preview: ${imageFile.name}`}
+                  className="w-full h-full object-cover"
+                />
               ) : (
-                <ImageIcon size={28} className="text-[#b7b5a9]" />
+                <ImageIcon size={24} strokeWidth={1.5} className="text-[#8a847a]" aria-hidden="true" />
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end justify-between p-3">
-                <span className="text-[10px] font-mono text-white font-medium truncate">{imageFile.name}</span>
-                <span className="text-[10px] font-mono text-[#b7b5a9]">
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent flex items-end justify-between gap-2 p-3">
+                <span className="text-xs font-mono text-[#efe9de] truncate">{imageFile.name}</span>
+                <span className="text-xs font-mono text-[#aaa398] tabular-nums shrink-0">
                   {(imageFile.size / 1024).toFixed(1)} KB
                 </span>
               </div>
               <button
+                type="button"
                 onClick={() => onImageChange(null)}
-                className="absolute top-2 right-2 p-1 rounded-md bg-black/80 text-white hover:bg-black transition cursor-pointer"
+                aria-label="Remove image file"
+                className="absolute top-2 right-2 h-7 w-7 flex items-center justify-center rounded-md bg-[#12110f]/85 text-[#efe9de] hover:bg-[#12110f] border border-[#efe9de]/[0.12] transition-colors duration-150"
               >
-                <X size={14} />
+                <X size={14} strokeWidth={1.5} aria-hidden="true" />
               </button>
             </div>
-          </motion.div>
+          </div>
         ) : (
-          <motion.div
-            whileHover={{ y: -4, scale: 1.01 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
+          <button
+            type="button"
             onDragOver={(e) => {
               e.preventDefault();
               setIsDraggingImage(true);
@@ -197,34 +195,33 @@ export default function SensorIntakePanel({
             onDragLeave={() => setIsDraggingImage(false)}
             onDrop={handleImageDrop}
             onClick={() => imageInputRef.current?.click()}
-            className={`bg-black/20 backdrop-blur-[20px] border-2 border-dashed rounded-2xl p-8 transition-all duration-300 flex flex-col items-center justify-center cursor-pointer text-center ${
+            className={`w-full rounded-xl border border-dashed p-8 transition-colors duration-150 flex flex-col items-center justify-center text-center cursor-pointer ${
               isDraggingImage
-                ? "border-[#9c87f5] bg-white/[0.06]"
-                : "border-white/5 hover:bg-white/[0.04] hover:border-[#f97316]/50"
+                ? "border-[#b05730] bg-[#262421]"
+                : "border-[#efe9de]/[0.14] bg-[#161513] hover:bg-[#262421]/60 hover:border-[#efe9de]/[0.24]"
             }`}
           >
-            <UploadCloud size={24} className="text-[#9c87f5] mb-2" />
-            <p className="text-xs font-semibold text-[#faf9f5]">Drop Produce Image</p>
-            <p className="text-[11px] text-[#b7b5a9] mt-0.5">Drag and drop or browse (.jpg, .png)</p>
-          </motion.div>
+            <UploadCloud size={20} strokeWidth={1.5} className="text-[#8a847a] mb-2" aria-hidden="true" />
+            <span className="text-[14px] font-medium text-[#efe9de]">Choose surface photo</span>
+            <span className="text-xs text-[#8a847a] mt-1">Drag and drop or browse (.jpg, .png)</span>
+          </button>
         )}
       </div>
 
-      {/* ACTION BUTTON */}
+      {/* PRIMARY ACTION */}
       <div className="mt-auto pt-2">
-        <motion.button
-          whileHover={canExecute ? { scale: 1.02 } : {}}
-          whileTap={canExecute ? { scale: 0.98 } : {}}
+        <button
+          type="button"
           onClick={onExecute}
           disabled={!canExecute}
-          className={
+          className={`w-full h-11 rounded-[10px] text-[14px] font-medium transition-colors duration-150 flex items-center justify-center ${
             canExecute
-              ? "w-full py-4 rounded-xl font-semibold tracking-wide bg-gradient-to-r from-orange-500 to-orange-600 shadow-[0_0_20px_rgba(249,115,22,0.3)] text-white border-transparent cursor-pointer transition-all flex items-center justify-center gap-2"
-              : "w-full py-4 rounded-xl font-semibold tracking-wide bg-white/5 text-white/30 border border-white/10 cursor-not-allowed transition-all flex items-center justify-center gap-2"
-          }
+              ? "bg-[#b05730] hover:bg-[#c16238] active:scale-[0.98] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] cursor-pointer"
+              : "bg-[#262421] text-[#8a847a] border border-[#efe9de]/[0.08] cursor-not-allowed"
+          }`}
         >
-          Run Scan
-        </motion.button>
+          {isScanning ? "Running scan…" : "Run scan"}
+        </button>
       </div>
     </div>
   );

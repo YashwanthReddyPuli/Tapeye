@@ -30,21 +30,19 @@ interface DiagnosticResultsViewProps {
 const CustomRadarTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     return (
-      <div className="rounded-2xl border border-white/10 bg-black/80 p-4 shadow-2xl backdrop-blur-xl">
-        <p className="mb-2 text-xs font-semibold tracking-wider text-[#b7b5a9] uppercase">
-          {label} Class
-        </p>
-        <div className="space-y-1.5">
+      <div className="rounded-xl border border-[#efe9de]/[0.12] bg-[#12110f] p-3 shadow-lg">
+        <p className="mb-2 text-xs font-medium text-[#aaa398]">{label}</p>
+        <div className="space-y-1">
           {payload.map((entry: any, index: number) => (
             <div key={index} className="flex items-center justify-between gap-4 text-xs">
-              <span className="flex items-center gap-2 text-[#e5e5e2]">
+              <span className="flex items-center gap-2 text-[#aaa398]">
                 <span
                   className="h-2 w-2 rounded-full"
                   style={{ backgroundColor: entry.color }}
                 />
                 {entry.name}
               </span>
-              <span className="font-mono font-semibold text-[#faf9f5]">
+              <span className="font-mono font-medium text-[#efe9de] tabular-nums">
                 {entry.value}%
               </span>
             </div>
@@ -95,26 +93,23 @@ export default function DiagnosticResultsView({
     switch (v.toLowerCase()) {
       case "good":
         return {
-          badge: "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40",
-          cardBg: "bg-emerald-950/30 border-emerald-500/30 backdrop-blur-xl shadow-lg",
-          text: "text-emerald-400",
-          icon: <CheckCircle2 size={32} className="text-emerald-400" />,
+          card: "bg-[#161513] border-[#4cc38a]/30",
+          text: "text-[#4cc38a]",
+          icon: <CheckCircle2 size={24} strokeWidth={1.5} className="text-[#4cc38a]" aria-hidden="true" />,
         };
       case "borderline":
         return {
-          badge: "bg-amber-500/20 text-amber-300 border border-amber-500/40",
-          cardBg: "bg-amber-950/30 border-amber-500/30 backdrop-blur-xl shadow-lg",
-          text: "text-amber-400",
-          icon: <AlertCircle size={32} className="text-amber-400" />,
+          card: "bg-[#161513] border-[#e5a93c]/30",
+          text: "text-[#e5a93c]",
+          icon: <AlertCircle size={24} strokeWidth={1.5} className="text-[#e5a93c]" aria-hidden="true" />,
         };
       case "bad":
       case "reject":
       default:
         return {
-          badge: "bg-rose-500/20 text-rose-300 border border-rose-500/40",
-          cardBg: "bg-rose-950/30 border-rose-500/30 backdrop-blur-xl shadow-lg",
-          text: "text-rose-400",
-          icon: <XCircle size={32} className="text-rose-400" />,
+          card: "bg-[#161513] border-[#e5484d]/30",
+          text: "text-[#e5484d]",
+          icon: <XCircle size={24} strokeWidth={1.5} className="text-[#e5484d]" aria-hidden="true" />,
         };
     }
   };
@@ -130,12 +125,10 @@ export default function DiagnosticResultsView({
         Fused: item.Fused ?? item.fused ?? 0,
       }))
     : categories.map((cat) => {
-        let fProb = 0.1;
-        if (verdict.toLowerCase() === cat.toLowerCase()) {
-          fProb = confidence;
-        } else {
-          fProb = (1 - confidence) / 2;
-        }
+        const fProb =
+          verdict.toLowerCase() === cat.toLowerCase()
+            ? confidence
+            : (1 - confidence) / 2;
         return {
           classLabel: cat,
           Acoustic: Number((getProb(results.acoustic_probs, cat) * 100).toFixed(1)),
@@ -144,130 +137,119 @@ export default function DiagnosticResultsView({
         };
       });
 
-
   return (
-    <div className="space-y-5 flex flex-col h-full justify-between text-[#faf9f5]">
-      {/* 1. TOP: FUSED VERDICT BANNER */}
+    <div className="space-y-4 flex flex-col h-full justify-between text-[#efe9de]">
+      {/* FUSED VERDICT SUMMARY */}
       <div
-        className={`p-6 rounded-2xl border ${vStyle.cardBg} flex flex-col sm:flex-row items-center justify-between gap-4`}
+        className={`p-5 rounded-xl border ${vStyle.card} flex flex-col sm:flex-row sm:items-center justify-between gap-4`}
       >
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3.5">
           {vStyle.icon}
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#b7b5a9]">
-                Final Decision
-              </span>
-              <span className={`text-[10px] font-mono px-2.5 py-0.5 rounded-full ${vStyle.badge} font-bold`}>
-                VERDICT
-              </span>
-            </div>
-            <h3 className={`text-3xl font-extrabold tracking-tight capitalize mt-0.5 ${vStyle.text}`}>
-              {verdict} Quality
+            <span className="text-xs text-[#aaa398] block">Fused quality verdict</span>
+            <h3 className={`text-2xl font-medium tracking-tight capitalize mt-0.5 ${vStyle.text}`}>
+              {verdict} quality
             </h3>
           </div>
         </div>
 
-        <div className="text-right sm:border-l sm:border-white/10 sm:pl-6">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#b7b5a9] block">
-            Confidence
-          </span>
-          <span className="text-3xl font-mono font-extrabold text-[#f97316]">
+        <div className="sm:text-right sm:border-l sm:border-[#efe9de]/[0.08] sm:pl-6">
+          <span className="text-xs text-[#aaa398] block">Fusion confidence</span>
+          <span className="text-[28px] leading-none font-mono font-medium text-[#efe9de] tabular-nums mt-1 block">
             {(confidence * 100).toFixed(1)}%
           </span>
         </div>
       </div>
 
-      {/* 2. MIDDLE: TWO UNIMODAL BREAKDOWN SUB-CARDS */}
+      {/* UNIMODAL BRANCHES */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {/* ACOUSTIC SUB-CARD */}
-        <div className="p-5 rounded-2xl bg-black/20 backdrop-blur-xl border border-white/10 shadow-sm space-y-3">
+        <div className="p-4 rounded-xl bg-[#161513] border border-[#efe9de]/[0.08] space-y-3">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-bold text-[#faf9f5]">Acoustic Branch</span>
-            <span className="text-[10px] font-mono font-semibold text-[#f97316] bg-orange-500/10 px-2 py-0.5 rounded-full border border-orange-500/20">
-              SVM (MFCC)
-            </span>
+            <span className="font-medium text-[#efe9de]">Acoustic branch</span>
+            <span className="font-mono text-[#8a847a]">SVM · MFCC</span>
           </div>
 
           <div className="flex items-baseline justify-between">
             <div>
-              <p className="text-xl font-bold text-[#faf9f5] capitalize">{acousticTop.label}</p>
-              <p className="text-[11px] text-[#b7b5a9]">Internal Resonance</p>
+              <p className="text-[18px] font-medium text-[#efe9de] capitalize">{acousticTop.label}</p>
+              <p className="text-xs text-[#8a847a]">Internal resonance</p>
             </div>
-            <span className="text-sm font-mono font-extrabold text-[#f97316]">
+            <span className="text-sm font-mono font-medium text-[#efe9de] tabular-nums">
               {(acousticTop.confidence * 100).toFixed(1)}%
             </span>
           </div>
 
-          <div className="w-full bg-black/40 h-2 rounded-full overflow-hidden">
+          <div className="w-full bg-[#262421] h-1.5 rounded-full overflow-hidden">
             <div
-              className="bg-gradient-to-r from-orange-500 to-[#b05730] h-full rounded-full transition-all duration-500 shadow-sm"
+              className="bg-[#aaa398] h-full rounded-full transition-[width] duration-300"
               style={{ width: `${acousticTop.confidence * 100}%` }}
             />
           </div>
         </div>
 
-        {/* VISUAL SUB-CARD */}
-        <div className="p-5 rounded-2xl bg-black/20 backdrop-blur-xl border border-white/10 shadow-sm space-y-3">
+        <div className="p-4 rounded-xl bg-[#161513] border border-[#efe9de]/[0.08] space-y-3">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-bold text-[#faf9f5]">Visual Branch</span>
-            <span className="text-[10px] font-mono font-semibold text-[#9c87f5] bg-[#9c87f5]/15 px-2 py-0.5 rounded-full border border-[#9c87f5]/30">
-              MobileNetV2
-            </span>
+            <span className="font-medium text-[#efe9de]">Visual branch</span>
+            <span className="font-mono text-[#8a847a]">MobileNetV2</span>
           </div>
 
           <div className="flex items-baseline justify-between">
             <div>
-              <p className="text-xl font-bold text-[#faf9f5] capitalize">{visualTop.label}</p>
-              <p className="text-[11px] text-[#b7b5a9]">Surface Integrity</p>
+              <p className="text-[18px] font-medium text-[#efe9de] capitalize">{visualTop.label}</p>
+              <p className="text-xs text-[#8a847a]">Surface integrity</p>
             </div>
-            <span className="text-sm font-mono font-extrabold text-[#9c87f5]">
+            <span className="text-sm font-mono font-medium text-[#efe9de] tabular-nums">
               {(visualTop.confidence * 100).toFixed(1)}%
             </span>
           </div>
 
-          <div className="w-full bg-black/40 h-2 rounded-full overflow-hidden">
+          <div className="w-full bg-[#262421] h-1.5 rounded-full overflow-hidden">
             <div
-              className="bg-gradient-to-r from-[#9c87f5] to-purple-600 h-full rounded-full transition-all duration-500"
+              className="bg-[#8a847a] h-full rounded-full transition-[width] duration-300"
               style={{ width: `${visualTop.confidence * 100}%` }}
             />
           </div>
         </div>
       </div>
 
-      {/* 3. BOTTOM: RECHARTS PROBABILITY RADAR CHART */}
-      <div className="p-5 rounded-2xl bg-black/20 backdrop-blur-xl border border-white/10 shadow-sm space-y-3">
+      {/* PROBABILITY RADAR CHART */}
+      <div className="p-4 rounded-xl bg-[#161513] border border-[#efe9de]/[0.08] space-y-3">
         <div className="flex items-center justify-between text-xs">
-          <span className="font-bold text-[#faf9f5]">Modal Probability Distribution</span>
-          <span className="text-[10px] font-mono text-[#b7b5a9]">Classes: Good, Borderline, Bad</span>
+          <span className="font-medium text-[#efe9de]">Class probability distribution</span>
+          <span className="font-mono text-[#8a847a]">Good · Borderline · Bad</span>
         </div>
 
         <div className="w-full h-56">
           <ResponsiveContainer width="100%" height="100%">
-            <RadarChart cx="50%" cy="50%" outerRadius="75%" data={chartData}>
-              <PolarGrid stroke="rgba(255, 255, 255, 0.08)" />
+            <RadarChart cx="50%" cy="50%" outerRadius="74%" data={chartData}>
+              <PolarGrid stroke="rgba(239, 233, 222, 0.1)" />
               <PolarAngleAxis
                 dataKey="classLabel"
-                stroke="#b7b5a9"
-                tick={{ fill: "#faf9f5", fontSize: 12, fontWeight: 500 }}
+                stroke="#aaa398"
+                tick={{ fill: "#efe9de", fontSize: 12, fontWeight: 400 }}
               />
-              <PolarRadiusAxis angle={30} domain={[0, 100]} stroke="rgba(255, 255, 255, 0.08)" tick={false} />
-              
+              <PolarRadiusAxis
+                angle={30}
+                domain={[0, 100]}
+                stroke="rgba(239, 233, 222, 0.08)"
+                tick={false}
+              />
+
               <Radar
                 name="Acoustic"
                 dataKey="Acoustic"
-                stroke="#f97316"
-                strokeWidth={2}
-                fill="#f97316"
-                fillOpacity={0.25}
+                stroke="#8a847a"
+                strokeWidth={1.5}
+                fill="#8a847a"
+                fillOpacity={0.14}
               />
               <Radar
                 name="Visual"
                 dataKey="Visual"
-                stroke="#9c87f5"
-                strokeWidth={2}
-                fill="#9c87f5"
-                fillOpacity={0.25}
+                stroke="#efe9de"
+                strokeWidth={1.5}
+                fill="#efe9de"
+                fillOpacity={0.12}
               />
               <Radar
                 name="Fused"
@@ -275,17 +257,14 @@ export default function DiagnosticResultsView({
                 stroke="#b05730"
                 strokeWidth={2}
                 fill="#b05730"
-                fillOpacity={0.35}
+                fillOpacity={0.32}
               />
-              
-              <Tooltip
-                content={<CustomRadarTooltip />}
-                cursor={{ fill: "rgba(255, 255, 255, 0.03)", radius: 6 }}
-              />
+
+              <Tooltip content={<CustomRadarTooltip />} />
               <Legend
-                wrapperStyle={{ paddingTop: "6px" }}
+                wrapperStyle={{ paddingTop: "8px" }}
                 formatter={(value) => (
-                  <span className="text-xs font-semibold text-[#faf9f5]">{value}</span>
+                  <span className="text-xs text-[#aaa398]">{value}</span>
                 )}
               />
             </RadarChart>
@@ -296,10 +275,12 @@ export default function DiagnosticResultsView({
       {/* RESET ACTION */}
       <div className="flex justify-end pt-1">
         <button
+          type="button"
           onClick={onReset}
-          className="px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-[#faf9f5] text-xs font-bold font-mono flex items-center gap-2 transition cursor-pointer shadow-sm"
+          className="h-9 px-4 rounded-lg bg-[#262421] border border-[#efe9de]/[0.08] hover:bg-[#2f2c28] text-[#efe9de] text-[13px] font-medium flex items-center gap-2 transition-colors duration-150 cursor-pointer"
         >
-          <RotateCcw size={14} /> Scan Another Item
+          <RotateCcw size={14} strokeWidth={1.5} aria-hidden="true" />
+          <span>Scan another item</span>
         </button>
       </div>
     </div>

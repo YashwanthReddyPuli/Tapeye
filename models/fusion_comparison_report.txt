@@ -8,12 +8,12 @@ Summary Performance Comparison (Held-Out Test Set):
  Pipeline Branch             | Accuracy | Precision | Recall | F1-Score
 --------------------------------------------------------------------
  Acoustic-Only Branch        |   66.67% |    0.5000 | 0.6667 |   0.5556
- Visual-Only Branch          |   66.67% |    0.5000 | 0.6667 |   0.5556
- Fused (Decision Tree)       |   66.67% |    0.5000 | 0.6667 |   0.5556
+ Visual-Only Branch          |  100.00% |    1.0000 | 1.0000 |   1.0000
+ Fused (Decision Tree)       |   33.33% |    0.1667 | 0.3333 |   0.2222
  Fused (Logistic Regression) |  100.00% |    1.0000 | 1.0000 |   1.0000
 --------------------------------------------------------------------
  Fusion Advantage over Acoustic-Only: +33.33% Accuracy
- Fusion Advantage over Visual-Only:   +33.33% Accuracy
+ Fusion Advantage over Visual-Only:   +0.00% Accuracy
 
 Winning Fused Model Classification Report:
               precision    recall  f1-score   support

@@ -3,87 +3,99 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { LayoutDashboard, BarChart2, FileText, ScanEye } from "lucide-react";
-
-import ParticleBackground from "@/components/ParticleBackground";
+import { LayoutDashboard, BarChart2, ScanEye, Menu, X } from "lucide-react";
 
 export default function Sidenavbar({ children }: { children: React.ReactNode }) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
 
-  const isScanner = pathname === "/";
-  const isPerformance = pathname === "/performance";
-  const isAbout = pathname === "/about";
-
   const navItems = [
-    { label: "Scanner", href: "/", icon: <LayoutDashboard size={18} className="shrink-0" />, active: isScanner },
-    { label: "Performance", href: "/performance", icon: <BarChart2 size={18} className="shrink-0" />, active: isPerformance },
-    { label: "Architecture", href: "/about", icon: <FileText size={18} className="shrink-0" />, active: isAbout },
+    { label: "Scanner", href: "/", icon: LayoutDashboard },
+    { label: "Performance", href: "/performance", icon: BarChart2 },
   ];
 
+  const renderNavLinks = (onNavigate?: () => void) => (
+    <nav aria-label="Primary navigation" className="px-3 py-4 space-y-1">
+      <p className="px-3 pb-2 text-xs text-[#8a847a]">Workspace</p>
+      {navItems.map((item) => {
+        const active = pathname === item.href;
+        const Icon = item.icon;
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={onNavigate}
+            aria-current={active ? "page" : undefined}
+            className={`flex items-center gap-2.5 h-9 px-3 rounded-lg text-[14px] transition-colors duration-150 ${
+              active
+                ? "bg-[#262421] text-[#efe9de] font-medium border border-[#efe9de]/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                : "text-[#aaa398] hover:bg-[#1c1a18] hover:text-[#efe9de] border border-transparent"
+            }`}
+          >
+            <span className="w-4 h-4 flex items-center justify-center shrink-0">
+              <Icon size={16} strokeWidth={1.5} aria-hidden="true" />
+            </span>
+            <span>{item.label}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#121110] text-[#faf9f5]">
-      {/* 0. NEURAL PARTICLE NETWORK BASE LAYER */}
-      <ParticleBackground />
-
-      {/* 1. DYNAMIC AMBIENT GRADIENT BACKGROUND LIGHT BLOBS */}
-      <div className="pointer-events-none absolute -left-[10%] -top-[10%] h-[500px] w-[500px] animate-[pulse_8s_ease-in-out_infinite] rounded-full bg-[#b05730]/15 blur-[120px]" />
-      <div className="pointer-events-none absolute top-[40%] -right-[5%] h-[600px] w-[600px] animate-[pulse_12s_ease-in-out_infinite_reverse] rounded-full bg-[#9c87f5]/15 blur-[150px]" />
-
-
-      {/* 2. FOREGROUND CONTENT & LIQUID GLASS SIDEBAR */}
-      <div className="relative z-10 flex h-screen w-full overflow-hidden">
-        {/* LIQUID FROSTED GLASS SIDEBAR */}
-        <aside
-          onMouseEnter={() => setIsOpen(true)}
-          onMouseLeave={() => setIsOpen(false)}
-          className={`${
-            isOpen ? "w-56" : "w-16"
-          } flex flex-col bg-[#1a1918]/40 backdrop-blur-2xl border-r border-white/5 shadow-[4px_0_24px_-2px_rgba(0,0,0,0.2)] transition-all duration-300 ease-in-out shrink-0 select-none z-30`}
+    <div className="min-h-screen bg-[#161513] text-[#efe9de] flex flex-col md:flex-row">
+      {/* MOBILE HEADER */}
+      <header className="md:hidden flex items-center justify-between h-14 px-4 bg-[#12110f] border-b border-[#efe9de]/[0.08]">
+        <Link href="/" className="flex items-center gap-2.5">
+          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#b05730]/15 border border-[#b05730]/35 text-[#b05730]">
+            <ScanEye size={16} strokeWidth={1.5} aria-hidden="true" />
+          </span>
+          <span className="text-[16px] font-medium tracking-tight text-[#efe9de]">TapEye</span>
+        </Link>
+        <button
+          type="button"
+          onClick={() => setMobileOpen((prev) => !prev)}
+          aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={mobileOpen}
+          className="h-9 w-9 flex items-center justify-center rounded-lg text-[#aaa398] hover:bg-[#262421] hover:text-[#efe9de] transition-colors duration-150"
         >
-          {/* 3. BRAND NEW TAPEYE LOGO */}
-          <div className="flex h-16 items-center border-b border-white/5 px-3 overflow-hidden">
-            <Link href="/" className="flex items-center gap-3 px-1">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#b05730] to-[#8a4223] shadow-lg shadow-[#b05730]/20 border border-white/10">
-                <ScanEye className="h-4 w-4 text-white" />
-              </div>
-              {isOpen && (
-                <span className="font-serif text-xl tracking-tight text-white whitespace-nowrap">
-                  Tap<span className="text-[#b05730]">Eye</span>
-                </span>
-              )}
-            </Link>
+          {mobileOpen ? <X size={18} strokeWidth={1.5} /> : <Menu size={18} strokeWidth={1.5} />}
+        </button>
+      </header>
+
+      {/* MOBILE DRAWER */}
+      {mobileOpen && (
+        <div className="md:hidden bg-[#12110f] border-b border-[#efe9de]/[0.08]">
+          {renderNavLinks(() => setMobileOpen(false))}
+        </div>
+      )}
+
+      {/* DESKTOP SIDEBAR */}
+      <aside className="hidden md:flex md:w-60 md:flex-col bg-[#12110f] border-r border-[#efe9de]/[0.08] shrink-0">
+        <div className="flex h-16 items-center border-b border-[#efe9de]/[0.08] px-5">
+          <Link href="/" className="flex items-center gap-2.5">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#b05730]/15 border border-[#b05730]/35 text-[#b05730]">
+              <ScanEye size={16} strokeWidth={1.5} aria-hidden="true" />
+            </span>
+            <span className="text-[17px] font-medium tracking-tight text-[#efe9de]">TapEye</span>
+          </Link>
+        </div>
+
+        <div className="flex-1 overflow-y-auto">{renderNavLinks()}</div>
+
+        <div className="p-4 border-t border-[#efe9de]/[0.08] text-xs font-mono text-[#8a847a] space-y-1">
+          <div className="flex items-center gap-2 text-[#aaa398]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#4cc38a]" aria-hidden="true" />
+            <span>Late-fusion v2.0</span>
           </div>
+          <div>Acoustic + Visual</div>
+        </div>
+      </aside>
 
-          {/* NAVIGATION LINKS */}
-          <ScrollArea className="flex-1">
-            <nav className="p-2.5 space-y-1.5">
-              {navItems.map((item) => (
-                <Link key={item.href} href={item.href}>
-                  <Button
-                    variant="ghost"
-                    className={`w-full justify-start gap-3 h-10 px-3 text-xs font-medium rounded-lg transition-all duration-300 ${
-                      item.active
-                        ? "bg-white/10 text-white border border-white/10 shadow-sm"
-                        : "text-[#b7b5a9] hover:bg-white/5 hover:text-white"
-                    }`}
-                  >
-                    {item.icon}
-                    {isOpen && <span className="whitespace-nowrap">{item.label}</span>}
-                  </Button>
-                </Link>
-              ))}
-            </nav>
-          </ScrollArea>
-        </aside>
-
-        {/* MAIN VIEWPORT */}
-        <main className="flex-1 h-screen overflow-y-auto p-8">
-          {children}
-        </main>
-      </div>
+      {/* MAIN VIEWPORT */}
+      <main className="flex-1 min-w-0 p-6 md:p-8 overflow-y-auto">
+        <div className="max-w-[1440px] mx-auto">{children}</div>
+      </main>
     </div>
   );
 }

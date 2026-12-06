@@ -4,16 +4,16 @@ import React, { useState } from "react";
 import SensorIntakePanel from "@/components/SensorIntakePanel";
 import DiagnosticResultsView from "@/components/DiagnosticResultsView";
 import { AlertCircle, Terminal } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 const TRACE_LOGS = [
-  "[INFO] Ingesting multipart/form-data payload...",
-  "[INFO] Audio src: parsed 22050Hz .wav",
+  "[INFO] Ingesting multipart/form-data payload",
+  "[INFO] Audio stream parsed at 22.05 kHz (.wav)",
   "[DEBUG] Extracted 13 MFCC coefficients via Librosa",
-  "[INFO] Image src: resampled to 224x224 RGB",
+  "[INFO] Surface image resampled to 224x224 RGB",
   "[DEBUG] MobileNetV2 spatial feature pooling complete",
-  "[INFO] Tensors concatenated. Shape: (1, 6)",
-  "[SUCCESS] Late-Fusion SVM inference complete. Yielding verdict.",
+  "[INFO] Probability vectors concatenated: shape (1, 6)",
+  "[SUCCESS] Late-fusion inference complete",
 ];
 
 export default function Home() {
@@ -27,22 +27,16 @@ export default function Home() {
   const [results, setResults] = useState<any | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const prefersReducedMotion = useReducedMotion();
+
   const handleAudioChange = (file: File | null) => {
     setAudioFile(file);
-    if (file) {
-      setAudioPreviewUrl(URL.createObjectURL(file));
-    } else {
-      setAudioPreviewUrl(null);
-    }
+    setAudioPreviewUrl(file ? URL.createObjectURL(file) : null);
   };
 
   const handleImageChange = (file: File | null) => {
     setImageFile(file);
-    if (file) {
-      setImagePreviewUrl(URL.createObjectURL(file));
-    } else {
-      setImagePreviewUrl(null);
-    }
+    setImagePreviewUrl(file ? URL.createObjectURL(file) : null);
   };
 
   const runScan = async () => {
@@ -53,7 +47,6 @@ export default function Home() {
     setVisibleLogs([]);
     setResults(null);
 
-    // Sequential trace logs
     let index = 0;
     const logInterval = setInterval(() => {
       if (index < TRACE_LOGS.length) {
@@ -79,7 +72,6 @@ export default function Home() {
       }
 
       const data = await response.json();
-
       clearInterval(logInterval);
       setVisibleLogs(TRACE_LOGS);
       setResults(data);
@@ -101,34 +93,42 @@ export default function Home() {
     setErrorMsg(null);
   };
 
+  const transition = prefersReducedMotion
+    ? { duration: 0 }
+    : { duration: 0.3, ease: [0.22, 1, 0.36, 1] as const };
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
-      className="max-w-7xl w-full mx-auto space-y-6 text-[#faf9f5]"
+      transition={transition}
+      className="space-y-6 text-[#efe9de]"
     >
+      {/* PAGE HEADER */}
+      <div className="space-y-1">
+        <h1 className="text-[28px] leading-[1.15] font-medium tracking-tight text-[#efe9de]">
+          Produce quality scanner
+        </h1>
+        <p className="text-[14px] text-[#aaa398]">
+          Combine acoustic tap resonance and surface imaging for late-fusion grading
+        </p>
+      </div>
+
       {/* ERROR BANNER */}
       {errorMsg && (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="p-4 rounded-[20px] bg-rose-950/30 backdrop-blur-[30px] border border-rose-500/30 text-rose-300 text-xs font-mono flex items-center gap-2.5 shadow-lg"
+        <div
+          role="alert"
+          className="p-4 rounded-xl bg-[#1c1a18] border border-[#e5484d]/35 text-[#e5484d] text-xs font-mono flex items-center gap-2.5"
         >
-          <AlertCircle size={16} className="text-rose-400 shrink-0" />
+          <AlertCircle size={16} strokeWidth={1.5} className="shrink-0" aria-hidden="true" />
           <span>{errorMsg}</span>
-        </motion.div>
+        </div>
       )}
 
-      {/* 2-COLUMN SPLIT CONSOLE WITH HYPER-GLASSMORPHISM */}
+      {/* 2-COLUMN SPLIT WORKBENCH */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* LEFT COLUMN: SOURCE FILES (5 COLS) */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1, ease: "easeOut" }}
-          className="lg:col-span-5 bg-white/[0.01] backdrop-blur-[40px] border border-white/[0.08] shadow-[0_8px_32px_0_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.08)] rounded-[24px] overflow-hidden p-6 relative"
-        >
+        {/* LEFT: INTAKE PANEL */}
+        <section className="lg:col-span-5 bg-[#1c1a18] border border-[#efe9de]/[0.08] rounded-2xl p-6">
           <SensorIntakePanel
             audioFile={audioFile}
             imageFile={imageFile}
@@ -139,16 +139,10 @@ export default function Home() {
             onExecute={runScan}
             isScanning={isScanning}
           />
-        </motion.div>
+        </section>
 
-        {/* RIGHT COLUMN: DIAGNOSTIC & RESULTS / LIVE EXECUTION TRACE (7 COLS) */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2, ease: "easeOut" }}
-          className="lg:col-span-7 bg-white/[0.01] backdrop-blur-[40px] border border-white/[0.08] shadow-[0_8px_32px_0_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.08)] rounded-[24px] overflow-hidden p-6 relative min-h-[520px] flex flex-col justify-between"
-        >
-          {/* STATE 1: SCANNING STATE (LIVE EXECUTION TRACE) */}
+        {/* RIGHT: DIAGNOSTIC TRACE / RESULTS */}
+        <section className="lg:col-span-7 bg-[#1c1a18] border border-[#efe9de]/[0.08] rounded-2xl p-6 min-h-[520px] flex flex-col justify-between">
           <AnimatePresence mode="wait">
             {isScanning && (
               <motion.div
@@ -156,90 +150,84 @@ export default function Home() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
+                transition={transition}
                 className="space-y-4 my-auto"
               >
-                <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
-                  <div className="flex items-center gap-2 text-xs font-mono text-[#b7b5a9]">
-                    <Terminal size={14} className="text-[#f97316]" />
-                    <span>Live Execution Trace</span>
+                <div className="flex items-center justify-between border-b border-[#efe9de]/[0.08] pb-3">
+                  <div className="flex items-center gap-2 text-xs font-mono text-[#aaa398]">
+                    <Terminal size={16} strokeWidth={1.5} className="text-[#b05730]" aria-hidden="true" />
+                    <span>Execution trace</span>
                   </div>
-                  <span className="text-[10px] font-mono text-[#f97316] animate-pulse font-semibold">
-                    PROCESSING...
-                  </span>
+                  <span className="text-xs font-mono text-[#b05730]">Running</span>
                 </div>
 
-                <pre className="bg-black/40 backdrop-blur-md border border-white/5 rounded-xl p-5 font-mono text-[11px] leading-relaxed text-[#b7b5a9] shadow-inner overflow-x-auto space-y-1 min-h-[190px]">
+                <pre className="bg-[#12110f] border border-[#efe9de]/[0.08] rounded-xl p-4 font-mono text-xs leading-relaxed text-[#aaa398] overflow-x-auto space-y-1 min-h-[200px]">
                   {visibleLogs.map((log, i) => (
-                    <motion.div
+                    <div
                       key={i}
-                      initial={{ opacity: 0, x: -6 }}
-                      animate={{ opacity: 1, x: 0 }}
                       className={
                         log.includes("[SUCCESS]")
-                          ? "text-emerald-400 font-semibold"
+                          ? "text-[#4cc38a]"
                           : log.includes("[DEBUG]")
-                          ? "text-[#9c87f5]"
-                          : "text-zinc-300"
+                          ? "text-[#efe9de]"
+                          : "text-[#aaa398]"
                       }
                     >
                       {log}
-                    </motion.div>
+                    </div>
                   ))}
-                  <span className="inline-block w-1.5 h-3 bg-[#f97316] animate-pulse ml-0.5" />
                 </pre>
               </motion.div>
             )}
 
-            {/* STATE 2: RESULTS VIEW */}
             {!isScanning && results && (
               <motion.div
                 key="results"
-                initial={{ opacity: 0, scale: 0.98 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.4, ease: "easeOut" }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={transition}
                 className="w-full h-full"
               >
                 <DiagnosticResultsView results={results} onReset={resetScan} />
               </motion.div>
             )}
 
-            {/* STATE 3: IDLE STATE */}
             {!isScanning && !results && (
               <motion.div
                 key="idle"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
+                transition={transition}
                 className="my-auto space-y-5"
               >
-                <div className="border-b border-white/[0.08] pb-3">
-                  <span className="text-[11px] font-mono font-medium uppercase tracking-wider text-[#f97316] block mb-0.5">
-                    Execution Telemetry
+                <div className="border-b border-[#efe9de]/[0.08] pb-3">
+                  <span className="text-xs font-mono text-[#8a847a] block mb-1">
+                    Execution telemetry
                   </span>
-                  <h3 className="text-xl font-bold text-[#faf9f5]">
-                    Awaiting Input Files
-                  </h3>
-                  <p className="text-xs text-[#b7b5a9] mt-0.5">
-                    Provide an acoustic tap .wav and a surface image to initiate pipeline.
+                  <h2 className="text-[18px] font-medium text-[#efe9de]">
+                    Awaiting input files
+                  </h2>
+                  <p className="text-[13px] text-[#aaa398] mt-1">
+                    Provide an acoustic tap .wav and a surface image to start inference
                   </p>
                 </div>
 
-                {/* IDLE TRACE TERMINAL CONSOLE */}
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-mono text-[#85827a]">
-                    <Terminal size={14} />
-                    <span>System Status: Standby</span>
+                  <div className="flex items-center gap-2 text-xs font-mono text-[#8a847a]">
+                    <Terminal size={16} strokeWidth={1.5} aria-hidden="true" />
+                    <span>Pipeline standby</span>
                   </div>
-                  <pre className="bg-black/40 backdrop-blur-md border border-white/5 rounded-xl p-5 font-mono text-[11px] leading-relaxed text-[#b7b5a9] shadow-inner space-y-1">
-                    <div>[SYSTEM] TapEye Daemon v1.2.0 initialized.</div>
-                    <div>[SYSTEM] DSP engine: Librosa (MFCC, FFT, Spectral Centroid)</div>
-                    <div>[SYSTEM] Vision backbone: MobileNetV2 (224x224 input tensor)</div>
-                    <div>[SYSTEM] Ready for multipart ingestion...</div>
+                  <pre className="bg-[#12110f] border border-[#efe9de]/[0.08] rounded-xl p-4 font-mono text-xs leading-relaxed text-[#aaa398] overflow-x-auto space-y-1">
+                    <div>[SYSTEM] TapEye inference engine v2.0.0</div>
+                    <div>[SYSTEM] Acoustic branch: Librosa MFCC + FFT + SVM</div>
+                    <div>[SYSTEM] Visual branch: MobileNetV2 (224x224 RGB)</div>
+                    <div>[SYSTEM] Ready for multipart upload</div>
                   </pre>
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
-        </motion.div>
+        </section>
       </div>
     </motion.div>
   );

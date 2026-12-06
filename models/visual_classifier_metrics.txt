@@ -6,7 +6,7 @@ Input Resolution: 224x224x3
 
 Test Set Metrics:
   - Accuracy:  1.0000
-  - Test Loss: 0.5556
+  - Test Loss: 0.0069
   - Precision: 1.0000 (weighted)
   - Recall:    1.0000 (weighted)
   - F1 Score:  1.0000 (weighted)

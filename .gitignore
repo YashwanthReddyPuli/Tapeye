@@ -15,4 +15,6 @@ tmp/
 *.keras
 venv/
 .venv/
+honors/
+*.tsbuildinfo
 !data/sample_files/
